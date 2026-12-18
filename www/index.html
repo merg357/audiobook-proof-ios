@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Audiobook Proof</title>
+<style>
+:root{--bg:#0b1017;--panel:#141b28;--panel2:#1a2334;--line:#26314a;--ink:#eef2f8;--mut:#93a1b5;--acc:#4cc2ff;--acc2:#b78cff;--ok:#3ecf7a;--warn:#ffb02e;--bad:#ff5a5a;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1420,#0b1017);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header .ttl{font-size:19px;font-weight:800;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--mut);font-weight:600}
+#btnBack{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700;display:none}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--mut)} .small{font-size:13px} .tiny{font-size:11.5px}
+.big{font-size:30px;font-weight:800;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b1017;border:none;border-radius:11px;padding:12px 16px;font-size:15.5px;font-weight:800;width:100%}
+.btn.acc2{background:var(--acc2);color:#0b1017}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 13px;font-size:14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700}
+.chip.on{background:var(--acc);color:#0b1017;border-color:var(--acc)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin:0 0 10px;text-align:left;width:100%;color:var(--ink)}
+.item .t{font-weight:800;font-size:16px}
+.item .d{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:2.5px 10px;font-size:12px;font-weight:800;vertical-align:middle}
+.badge.ok{background:rgba(62,207,122,.16);color:var(--ok)}
+.badge.warn{background:rgba(255,176,46,.16);color:var(--warn)}
+.badge.bad{background:rgba(255,90,90,.16);color:var(--bad)}
+.badge.dim{background:var(--panel2);color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+canvas.pv{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv b{text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin:0}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;background:#0d1420;border-top:1px solid var(--line);display:flex;z-index:30}
+nav#tabs button{flex:1;background:none;border:none;color:var(--mut);padding:11px 2px 13px;font-size:12.5px;font-weight:700}
+nav#tabs button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#222e44;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.notice{border-left:4px solid var(--warn);background:rgba(255,176,46,.08);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.good{border-left-color:var(--ok);background:rgba(62,207,122,.08)}
+a{color:var(--acc)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{flex:1;background:none;border:none;color:var(--mut);padding:10px 4px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--acc);color:#0b1017}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnBack" type="button">‹ Back</button>
+  <div style="flex:1;min-width:0"><div class="ttl" id="hdrTitle">Audiobook Proof</div><div class="sub" id="hdrSub"></div></div>
+</header>
+<main id="main">
+<div id="toast"></div>
+<script>
+"use strict";
+const SLUG = "audiobook-proof";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const money2 = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(() => t.classList.remove("on"), ms || 2400);
+}
+/* ---------- storage ---------- */
+function loadJSON(key, fallback) {
+  try { const v = localStorage.getItem(SLUG + "_" + key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val) { try { localStorage.setItem(SLUG + "_" + key, JSON.stringify(val)); } catch (e) {} }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* ---------- navigation ---------- */
+let __view = "home", __stack = [];
+window.__curView = "home";
+function show(name, push) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  const el = $("view-" + name);
+  if (el) el.classList.add("on");
+  if (push && __view !== name) __stack.push(__view);
+  __view = name; window.__curView = name;
+  const sub = name !== "home";
+  $("btnBack").style.display = sub ? "block" : "none";
+  document.querySelectorAll("nav#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+  window.scrollTo(0, 0);
+  if (window.__onShow) window.__onShow(name);
+}
+function goBack() {
+  const prev = __stack.pop();
+  if (prev) show(prev, false); else show("home", false);
+}
+window.PRBack = goBack;
+$("btnBack").addEventListener("click", goBack);
+/* ---------- bridges (native when present; recorded for QC in a browser) ---------- */
+window.__exports = [];
+function bridgeRec(kind, name, data) { window.__exports.push({kind, name, data}); window.__lastExport = {kind, name, data}; }
+const FB = () => (window.ForgeBridge || null);
+function exportPng(canvas, name) {
+  const url = canvas.toDataURL("image/png");
+  const b64 = url.split(",")[1];
+  bridgeRec("png", name, url);
+  const fb = FB(); if (fb && fb.savePng) fb.savePng(b64, name); else toast("Saved " + name);
+}
+function shareCanvas(canvas, name, text) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("sharePng", name, url);
+  const fb = FB(); if (fb && fb.sharePng) fb.sharePng(url.split(",")[1], name, text || "");
+}
+function exportPdfPages(canvases, name, wIn, hIn) {
+  const pages = canvases.map(c => c.toDataURL("image/png").split(",")[1]);
+  bridgeRec("pdfMulti", name, {pages: pages.length, wIn, hIn, first: canvases[0].toDataURL("image/png")});
+  const fb = FB(); if (fb && fb.savePdfMulti) fb.savePdfMulti(JSON.stringify(pages), name, wIn, hIn); else toast("Saved " + name);
+}
+function exportPdfExact(canvas, name, wIn, hIn) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("pdfExact", name, {wIn, hIn, img: url});
+  const fb = FB(); if (fb && fb.savePdfExact) fb.savePdfExact(url.split(",")[1], name, wIn, hIn); else toast("Saved " + name);
+}
+function exportText(text, name) {
+  bridgeRec("text", name, text);
+  const fb = FB(); if (fb && fb.saveText) fb.saveText(text, name); else toast("Saved " + name);
+}
+function shareText(text, subject) {
+  bridgeRec("shareText", subject || "", text);
+  const fb = FB(); if (fb && fb.shareText) fb.shareText(text, subject || "");
+}
+function openExt(url) {
+  bridgeRec("url", url, url);
+  try { if (window.AndroidBridge && AndroidBridge.openUrl) { AndroidBridge.openUrl(url); return; } } catch (e) {}
+  window.open(url, "_blank");
+}
+window.__onForgeResult = (action, ok) => { if (!ok) toast("That export did not finish — try again"); };
+/* ---------- fleet review gate (REVIEW-GATE-STANDARD, canonical) ----------
+   Fires from a success moment only, after the 3rd completed core action,
+   at most once per 30 days, at most twice lifetime. */
+const XP_SEEN = SLUG + "_xp_sessions", XP_LAST = SLUG + "_xp_last", XP_SHOWN = SLUG + "_xp_shown", XP_COUNT = SLUG + "_xp_count";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  count() { try { return parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0; } catch (e) { return 0; } },
+  eligible() {
+    try {
+      if (this.count() < 3) return false;
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    try { localStorage.setItem(XP_COUNT, String(this.count() + 1)); } catch (e) {}
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+</script>
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="k">Audiobook proofing</div>
+    <h2>Find every place the narration left the page.</h2>
+    <p>Paste the manuscript chapter and the transcript of the narration — from your transcription service, your DAW, or your own proofing pass — and Audiobook Proof aligns them word by word: a WER score and every differing span, with the context around it. Built on the same normalization and diff logic as our audiobook factory's proofing stack.</p>
+    <div class="row"><button class="btn acc" data-act="go-proof">+ New proof</button><button class="btn ghost" data-act="go-help">How it works</button></div>
+  </div>
+  <h3 class="sec">Proof library</h3>
+  <div id="lib"></div>
+  <p class="tiny">Spans are places to check — a flagged span can be a misread, a transcription slip, or a deliberate performance choice. The app never passes or fails a narrator.</p>
+</section>
+
+<section class="view" id="view-proof">
+  <h3 class="sec">New proof</h3>
+  <label class="fld">Chapter title<input id="p-title" type="text" placeholder="e.g. Chapter 4 — The Crossing"></label>
+  <label class="fld">Manuscript text (what should have been read)
+    <textarea id="p-ref" rows="7" placeholder="Paste the chapter text…"></textarea></label>
+  <div class="row"><label class="btn ghost filebtn">Import manuscript .txt<input id="p-ref-file" type="file" accept=".txt,text/plain" hidden></label></div>
+  <label class="fld">Narration transcript (what was actually read)
+    <textarea id="p-hyp" rows="7" placeholder="Paste the transcript…"></textarea></label>
+  <div class="row"><label class="btn ghost filebtn">Import transcript .txt<input id="p-hyp-file" type="file" accept=".txt,text/plain" hidden></label></div>
+  <button class="btn acc" data-act="run-proof">Run the proof</button>
+  <p class="tiny">Everything is processed on this device. A short chapter takes seconds; a book-length paste can take minutes — the alignment is a full word-level comparison, and the app says so rather than pretending otherwise. The app does not transcribe audio: bring the transcript with you.</p>
+</section>
+
+<section class="view" id="view-report">
+  <div id="report-head"></div>
+  <div id="report-spans"></div>
+  <div class="row"><button class="btn acc" data-act="export-report">Export report (.txt)</button><button class="btn ghost" data-act="back">Library</button></div>
+</section>
+
+<section class="view" id="view-help">
+  <h3 class="sec">How the proof works</h3>
+  <div class="card">
+    <p><b>Normalization.</b> Both texts are lowercased, speaker tags at line starts (like "NARRATOR:") are stripped, punctuation is removed and whitespace collapsed — the same preparation the factory pipeline uses, so a comma never counts as an error. Numbers are compared exactly as written: "twenty" and "20" are different words to the diff, a known weak spot worth knowing about.</p>
+    <p><b>WER.</b> The word error rate is the word-level edit distance between manuscript and transcript, divided by the manuscript's word count — substitutions, deletions and insertions all counted.</p>
+    <p><b>Differing spans.</b> Every place the two texts disagree is listed with six words of context on each side, marked as what the manuscript says versus what the transcript says.</p>
+    <p><b>What it is not.</b> Audiobook Proof does not listen to audio and does not transcribe. It compares two texts you give it. A low WER is a good sign, not a certificate — always listen to the flagged spans yourself.</p>
+  </div>
+  <button class="btn ghost" data-act="back">Back</button>
+</section>
+
+<nav id="tabs">
+  <button type="button" data-view="home" class="on">Library</button>
+  <button type="button" data-view="proof">New proof</button>
+  <button type="button" data-view="help">How it works</button>
+</nav>
+
+</main>
+<script>
+"use strict";
+/* Audiobook Proof — faithful JS port of the factory proofing stack
+   (~/workspace/audiobook-factory/proof_diff.py):
+   normalize: lowercase, strip line-start speaker tags, strip
+   punctuation, drop apostrophes, collapse whitespace, split.
+   WER: word-level Levenshtein DP, errors / max(1, refWords).
+   Spans: alignment opcodes with +-6 words of context.
+   The factory transcribes with Whisper on a workstation; this app
+   takes the transcript as input and never claims otherwise. */
+function normalize(text) {
+  var t = String(text || "").toLowerCase();
+  t = t.replace(/^\s*[a-z_ ]+:\s*/gm, " ");
+  t = t.replace(/[^a-z0-9' ]+/g, " ");
+  t = t.replace(/'/g, "");
+  t = t.replace(/\s+/g, " ").trim();
+  return t ? t.split(" ") : [];
+}
+function werAndOps(ref, hyp) {
+  var n = ref.length, m = hyp.length;
+  var W = m + 1;
+  var d = new Uint32Array((n + 1) * W);
+  for (var i = 0; i <= n; i++) d[i * W] = i;
+  for (var j = 0; j <= m; j++) d[j] = j;
+  for (i = 1; i <= n; i++) {
+    for (j = 1; j <= m; j++) {
+      var cost = ref[i - 1] === hyp[j - 1] ? 0 : 1;
+      d[i * W + j] = Math.min(d[(i - 1) * W + j] + 1, d[i * W + j - 1] + 1, d[(i - 1) * W + j - 1] + cost);
+    }
+  }
+  var errors = d[n * W + m];
+  /* backtrace -> opcodes (equal/replace/delete/insert blocks) */
+  var ops = [], ci = n, cj = m;
+  while (ci > 0 || cj > 0) {
+    if (ci > 0 && cj > 0 && ref[ci - 1] === hyp[cj - 1] && d[ci * W + cj] === d[(ci - 1) * W + cj - 1]) {
+      ops.push({ t: "equal", i1: ci - 1, i2: ci, j1: cj - 1, j2: cj }); ci--; cj--;
+    } else if (ci > 0 && cj > 0 && d[ci * W + cj] === d[(ci - 1) * W + cj - 1] + 1) {
+      ops.push({ t: "replace", i1: ci - 1, i2: ci, j1: cj - 1, j2: cj }); ci--; cj--;
+    } else if (cj > 0 && (ci === 0 || d[ci * W + cj] === d[ci * W + cj - 1] + 1)) {
+      ops.push({ t: "insert", i1: ci, i2: ci, j1: cj - 1, j2: cj }); cj--;
+    } else if (ci > 0) {
+      ops.push({ t: "delete", i1: ci - 1, i2: ci, j1: cj, j2: cj }); ci--;
+    } else break;
+  }
+  ops.reverse();
+  var merged = [];
+  ops.forEach(function (o) {
+    var last = merged[merged.length - 1];
+    if (last && last.t === o.t) { last.i2 = o.i2; last.j2 = o.j2; }
+    else merged.push({ t: o.t, i1: o.i1, i2: o.i2, j1: o.j1, j2: o.j2 });
+  });
+  return { rate: errors / Math.max(1, n), errors: errors, ops: merged };
+}
+function spansOf(ref, hyp, ops) {
+  return ops.filter(function (o) { return o.t !== "equal"; }).map(function (o) {
+    return {
+      tag: o.t,
+      refText: ref.slice(o.i1, o.i2).join(" "), hypText: hyp.slice(o.j1, o.j2).join(" "),
+      refCtx: ref.slice(Math.max(0, o.i1 - 6), Math.min(ref.length, o.i2 + 6)).join(" "),
+      hypCtx: hyp.slice(Math.max(0, o.j1 - 6), Math.min(hyp.length, o.j2 + 6)).join(" ")
+    };
+  });
+}
+function runProof(refText, hypText) {
+  var ref = normalize(refText), hyp = normalize(hypText);
+  var r = werAndOps(ref, hyp);
+  return { ref: ref, hyp: hyp, rate: r.rate, errors: r.errors, spans: spansOf(ref, hyp, r.ops) };
+}
+function reportText(rec, hypRaw) {
+  var lines = [];
+  lines.push("Audiobook Proof — chapter proof report");
+  lines.push("Chapter: " + rec.title);
+  lines.push("Date: " + rec.date);
+  lines.push("Ref words: " + rec.refWords + "  Hyp words: " + rec.hypWords + "  Errors (S+D+I via edit distance): " + rec.errors);
+  lines.push("WER: " + rec.rate.toFixed(3) + " (" + (rec.rate * 100).toFixed(1) + "%)");
+  lines.push("");
+  lines.push("HYPOTHESIS (raw): " + hypRaw);
+  lines.push("");
+  lines.push("DIFFERING SPANS (context +-6 words) — places to check, not verdicts:");
+  if (!rec.spans.length) lines.push("- none: the normalized texts match word for word.");
+  rec.spans.forEach(function (s) {
+    lines.push("- " + s.tag + ": REF='" + s.refText + "' HYP='" + s.hypText + "'");
+    lines.push("    ref ctx: ..." + s.refCtx + "...");
+    lines.push("    hyp ctx: ..." + s.hypCtx + "...");
+  });
+  return lines.join("\n");
+}
+
+var SAMPLE_REF = "The keeper climbed the tower stairs before dawn, counting each iron step the way his father had taught him. Wind worried the lamp room glass. Below, the harbour bell rang twice, and the gulls scattered over the black water. He trimmed the wick, polished the lens with a clean cloth, and wrote the weather in the log book: north wind, moderate sea, no vessels in sight.";
+var SAMPLE_HYP = "The keeper climbed the tower stairs before dawn, counting each iron step the way his father had taught him. Wind worried the lamp room glass. Below, the harbour bell rang twice, and the gulls scattered over the dark water. He trimmed the wick, polished the lens with a cloth, and wrote the weather in the log book: north wind, moderate sea, no vessels in sight tonight.";
+var records = loadJSON("records", null);
+if (!records) {
+  var r0 = runProof(SAMPLE_REF, SAMPLE_HYP);
+  records = [{ id: "sample", title: "Sample — The Keeper (planted differences)", date: "2026-12-18", rate: r0.rate, errors: r0.errors, refWords: r0.ref.length, hypWords: r0.hyp.length, spans: r0.spans, hypRaw: SAMPLE_HYP, refRaw: SAMPLE_REF }];
+  saveJSON("records", records);
+}
+var curRec = null;
+
+function renderLib() {
+  var el = document.getElementById("lib");
+  if (!records.length) { el.innerHTML = '<div class="card"><p>No proofs yet. Run your first chapter proof — paste the manuscript and its transcript.</p></div>'; return; }
+  el.innerHTML = records.map(function (r) {
+    return '<div class="card rec" data-open="' + r.id + '"><div class="row" style="justify-content:space-between"><b>' + esc(r.title) + '</b><span class="pill">' + (r.rate * 100).toFixed(1) + '% WER</span></div>' +
+      '<p class="tiny">' + r.date + " · " + r.refWords + " manuscript words · " + r.errors + " differing words · " + r.spans.length + " span" + (r.spans.length === 1 ? "" : "s") + " to check</p></div>";
+  }).join("");
+  Array.prototype.forEach.call(el.querySelectorAll("[data-open]"), function (c) {
+    c.addEventListener("click", function () { openReport(c.getAttribute("data-open")); });
+  });
+}
+function openReport(id) {
+  curRec = records.filter(function (r) { return r.id === id; })[0];
+  if (!curRec) return;
+  document.getElementById("report-head").innerHTML =
+    '<div class="card"><b style="font-size:18px">' + esc(curRec.title) + '</b>' +
+    '<div class="statgrid"><div class="stat"><b>' + (curRec.rate * 100).toFixed(1) + '%</b><span>WER</span></div>' +
+    '<div class="stat"><b>' + curRec.errors + '</b><span>differing words</span></div>' +
+    '<div class="stat"><b>' + curRec.spans.length + '</b><span>spans to check</span></div>' +
+    '<div class="stat"><b>' + curRec.refWords + '</b><span>manuscript words</span></div></div>' +
+    '<p class="tiny">Listen to each span in the audio before changing anything — a span can be a misread, a transcription slip, or a deliberate choice.</p></div>';
+  document.getElementById("report-spans").innerHTML = curRec.spans.length ? curRec.spans.map(function (s, i) {
+    return '<div class="card span"><span class="pill">' + (i + 1) + " · " + s.tag + '</span>' +
+      '<p>Manuscript: <b>' + esc(s.refText || "—") + '</b></p><p>Transcript: <b>' + esc(s.hypText || "—") + '</b></p>' +
+      '<p class="tiny">… ' + esc(s.refCtx) + ' …</p></div>';
+  }).join("") : '<div class="card"><p>No differing spans — the normalized texts match word for word.</p></div>';
+  show("report", true);
+}
+function readFileInto(input, targetId) {
+  input.addEventListener("change", function () {
+    var f = input.files && input.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { document.getElementById(targetId).value = String(rd.result || ""); toast("File loaded."); };
+    rd.readAsText(f);
+  });
+}
+readFileInto(document.getElementById("p-ref-file"), "p-ref");
+readFileInto(document.getElementById("p-hyp-file"), "p-hyp");
+
+function bindActions(root) {
+  Array.prototype.forEach.call(root.querySelectorAll("[data-act]"), function (b) {
+    if (b.__bound) return; b.__bound = true;
+    b.addEventListener("click", function () {
+      var act = b.getAttribute("data-act");
+      if (act === "back") { renderLib(); show("home"); }
+      else if (act === "go-proof") show("proof", true);
+      else if (act === "go-help") show("help", true);
+      else if (act === "run-proof") {
+        var ref = document.getElementById("p-ref").value, hyp = document.getElementById("p-hyp").value;
+        if (!ref.trim() || !hyp.trim()) { toast("Paste both the manuscript and the transcript."); return; }
+        var title = document.getElementById("p-title").value.trim() || "Untitled chapter";
+        toast("Aligning words…");
+        setTimeout(function () {
+          var r = runProof(ref, hyp);
+          var rec = { id: "r" + Date.now(), title: title, date: new Date().toISOString().slice(0, 10), rate: r.rate, errors: r.errors, refWords: r.ref.length, hypWords: r.hyp.length, spans: r.spans, hypRaw: hyp, refRaw: ref };
+          records.unshift(rec); saveJSON("records", records);
+          XP.success(); openReport(rec.id);
+        }, 30);
+      }
+      else if (act === "export-report") {
+        if (!curRec) return;
+        exportText(reportText(curRec, curRec.hypRaw), curRec.title.replace(/\W+/g, "-") + "-proof.txt");
+        XP.success();
+      }
+    });
+  });
+}
+bindActions(document);
+Array.prototype.forEach.call(document.querySelectorAll("nav#tabs button"), function (b) {
+  b.addEventListener("click", function () { if (b.dataset.view === "home") renderLib(); show(b.dataset.view, true); });
+});
+window.__app = { normalize: normalize, runProof: runProof, records: function () { return records; }, reportText: reportText, xpCount: function () { return XP.count(); } };
+renderLib(); show("home");
+
+</script>
+</body>
+</html>
